@@ -403,6 +403,22 @@ nav{gap:8px;align-items:center}
 .sg:nth-child(n) .sn{background:var(--ac);color:var(--acfg)}
 .card:nth-child(n) .ci{background:var(--ac);color:var(--acfg)}
 .blob{opacity:.05}
+
+.stp{border-bottom:1px solid var(--line)}
+.stp .rw{border-bottom:0;width:100%}
+.acc{display:none}
+@media (max-width:820px){
+.h-r{order:-1;aspect-ratio:1/1;margin-bottom:30px}.h-grid{padding-top:22px}.h-ph,.hb{inset:0 14px 14px 0}
+.stage{display:none}
+.stp.on .acc{display:block;padding:2px 0 22px}
+.rw small{display:none}
+.acc .sc{min-height:0;padding:20px;border-radius:22px}
+.acc .sc .big{font-size:84px;right:12px;top:-4px}
+.acc .sc .ic{width:104px;padding:8px}
+.acc .sc h3{display:none}
+.acc .sd{margin:14px 0 16px}
+.acc .cols{grid-template-columns:1fr;gap:14px}
+}
 </style>
 </head>
 <body>
@@ -574,16 +590,16 @@ function init(){
   document.getElementById("cases").innerHTML=CASES.map(function(c){return '<a class="proj rv" href="#work-'+c.i+'">'+cover(c)+'<div><div class="meta"><span>'+c.o+'</span><span>'+c.p+'</span></div><h3>'+c.t+'</h3><p class="sub">'+c.d+'</p><div class="hl"><b>'+c.k+'</b><span>'+c.kl+'</span></div><span class="btn">View case study'+ic("arrow")+'</span></div></a>'}).join("");
   document.getElementById("ex").innerHTML=EXP.map(function(e){return '<figure class="card xc"><div class="xi"><img alt="'+e.t+'" src="'+e.i+'"></div><h3>'+e.t+'</h3><p>'+e.d+'</p><div style="margin-top:10px">'+bl(e.g)+'</div></figure>'}).join("");
   document.getElementById("links").innerHTML=NAV.map(function(n){return '<a href="#'+n[0]+'" data-v="'+n[0]+'">'+ic({contact:"phone",explore:"brush"}[n[0]]||n[0])+'<span>'+n[1]+'</span></a>'}).join("");
-  document.getElementById("steps").innerHTML=ST.map(function(s,si){return '<button class="st rw" role="tab" data-p="'+si+'"><span class="n">0'+(si+1)+'</span><span class="t"><b>'+s+'</b><small>'+PROC[si][2]+'</small></span></button>'}).join("");
+  document.getElementById("steps").innerHTML=ST.map(function(s,si){return '<div class="stp"><button class="st rw" role="tab" data-p="'+si+'"><span class="n">0'+(si+1)+'</span><span class="t"><b>'+s+'</b><small>'+PROC[si][2]+'</small></span></button><div class="acc">'+PANEL(si)+'</div></div>'}).join("");
   setP(0);
   var flow=document.getElementById("flow"),paused=false,at,rmo=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  function tick(){clearTimeout(at);if(rmo)return;at=setTimeout(function(){if(!paused&&document.getElementById("home").classList.contains("on"))setP((cur+1)%5);tick()},4200)}
+  function tick(){clearTimeout(at);if(rmo)return;at=setTimeout(function(){if(!paused&&Date.now()-lastU>9000&&document.getElementById("home").classList.contains("on"))setP((cur+1)%5);tick()},4200)}
   document.getElementById("steps").addEventListener("mouseover",function(e){var b=e.target.closest(".st");if(b&&+b.dataset.p!==cur)setP(+b.dataset.p)});
   flow.addEventListener("mouseenter",function(){paused=true});
   flow.addEventListener("mouseleave",function(){paused=false;tick()});
   tick();
   document.addEventListener("click",function(e){
-    var p=e.target.closest(".st");if(p)setP(+p.dataset.p);
+    var p=e.target.closest(".st");if(p){lastU=Date.now();setP(+p.dataset.p)}
     var t=e.target.closest(".tabs button");if(t){var c=+t.dataset.c,s=+t.dataset.s;
       t.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b===t)});
       document.getElementById("cp"+c).innerHTML='<div><p style="max-width:40em;margin:0">'+CASES[c].s[s]+'</p></div>'}});
@@ -594,11 +610,12 @@ function init(){
   window.addEventListener("scroll",function(){var t=document.querySelector("#wd.on .tlp");if(!t)return;var r=t.getBoundingClientRect();t.style.setProperty("--pf",Math.max(0,Math.min(1,(innerHeight*.6-r.top)/r.height)))},{passive:true});
   window.addEventListener("hashchange",route);route();document.getElementById("lang").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setLang(b.dataset.l)});setLangUI();trAll(document.body);
 }
+var lastU=0;
+function PANEL(i){var d=PROC[i];return '<div class="sc" style="--sc:var(--c'+(i+1)+')"><span class="big">0'+(i+1)+'</span><div class="ic" aria-hidden="true">'+ICO[i]+'</div><h3>'+d[0]+'</h3><p class="sd">'+d[2]+'</p><div class="cols"><div><small>What I do</small><ul>'+d[1].map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul></div><div><small>Output</small><p>'+tags(d[3])+'</p></div></div></div>'}
 function setP(i){
   cur=i;
-  document.getElementById("steps").querySelectorAll(".st").forEach(function(b,k){b.classList.toggle("on",k===i);b.classList.toggle("done",k<i);b.setAttribute("aria-selected",String(k===i))});
-  var d=PROC[i];
-  document.getElementById("pane").innerHTML='<div class="sc" style="--sc:var(--c'+(i+1)+')"><span class="big">0'+(i+1)+'</span><div class="ic" aria-hidden="true">'+ICO[i]+'</div><h3>'+d[0]+'</h3><p class="sd">'+d[2]+'</p><div class="cols"><div><small>What I do</small><ul>'+d[1].map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul></div><div><small>Output</small><p>'+tags(d[3])+'</p></div></div></div>';trAll(document.getElementById("pane"));
+  document.getElementById("steps").querySelectorAll(".st").forEach(function(b,k){b.classList.toggle("on",k===i);b.classList.toggle("done",k<i);b.setAttribute("aria-selected",String(k===i));b.parentNode.classList.toggle("on",k===i)});
+  document.getElementById("pane").innerHTML=PANEL(i);trAll(document.getElementById("pane"));
 }
 var SEL=".tick,.mq,.showcase,h2,.sx>.sh,.sub,.lead,.body,.meta,.kp,.back,.card,.proj,.tl>div,.tag,.fc,.pq,.jt,.sg,.dcn,.shot,.oc,.note,.row,.big,.flow2,.toc";
 function tagRv(root){
